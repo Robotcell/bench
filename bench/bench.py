@@ -487,7 +487,16 @@ class BenchSetup(Base):
 				command=job_command, comment="bench auto backups set for every 6 hours"
 			)
 			job.every(6).hours()
-			system_crontab.write()
+			try:
+				system_crontab.write()
+			except OSError as e:
+				# e.g. macOS without "Full Disk Access" for the terminal: crontab is not allowed to write
+				log(
+					f"Could not set up the backups cronjob ({e}). Bench setup will continue; "
+					f"add this line to your crontab manually (crontab -e):\n{job}",
+					level=3,
+				)
+				return
 
 		logger.log("backups were set up")
 
